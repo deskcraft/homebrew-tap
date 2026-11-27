@@ -1,6 +1,6 @@
 cask "clockpane" do
-  version "1.0.0"
-  sha256 "d78d857ca0fb064d1c37ecfb728892d5f96345b3b7eb119d1d5a2d72e6339f66"
+  version "1.0.1"
+  sha256 "946ae7ae8e3eaa0fb8d8b9328bfaf8566a29798af210d7fc8bdc4c637afcb912"
 
   url "https://github.com/deskcraft/clockpane/releases/download/v#{version}/Clockpane-#{version}.dmg"
   name "Clockpane"
