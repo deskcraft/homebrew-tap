@@ -6,7 +6,9 @@ A Homebrew tap for installing [deskcraft](https://github.com/deskcraft) tools.
 ## インストール / Install
 
 ```bash
-brew install --cask deskcraft/tap/clockpane
+brew tap deskcraft/tap
+brew trust deskcraft/tap          # Homebrew 7 以降で必要 / required on Homebrew 7+
+brew install --cask clockpane
 ```
 
 | ツール / Tool | 説明 / Description |
