@@ -1,0 +1,40 @@
+# 1日1回、各ツールの最新のリリースを確かめ、新しい版が出ていれば cask の版とチェックサムを更新する。
+# このリポジトリ自身への書き込みだけなので、追加の鍵（トークン）は要らない。
+name: Update casks
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update Clockpane
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CASK=Casks/clockpane.rb
+          TAG=$(gh release view --repo deskcraft/clockpane --json tagName --jq .tagName)
+          LATEST="${TAG#v}"
+          CURRENT=$(sed -nE 's/^  version "([^"]+)"/\1/p' "$CASK")
+          echo "current=$CURRENT latest=$LATEST"
+          if [[ "$LATEST" == "$CURRENT" ]]; then
+            echo "Already up to date."
+            exit 0
+          fi
+          curl -fsSL -o /tmp/clockpane.dmg \
+            "https://github.com/deskcraft/clockpane/releases/download/${TAG}/Clockpane-${LATEST}.dmg"
+          SHA=$(sha256sum /tmp/clockpane.dmg | cut -d' ' -f1)
+          sed -i -E "s/^  version \".*\"/  version \"${LATEST}\"/; s/^  sha256 \".*\"/  sha256 \"${SHA}\"/" "$CASK"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "clockpane ${LATEST}"
+          git push
